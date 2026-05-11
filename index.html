@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludix - Rede Social de Jogos de Tabuleiro</title>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <header class="header">
+    <div class="logo-area">
+      <div class="logo">L</div>
+      <div>
+        <h1>Ludix</h1>
+        <p>Jogos de tabuleiro em comunidade</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-section="home">Home</button>
+      <button class="nav-btn" data-section="biblioteca">Biblioteca</button>
+      <button class="nav-btn" data-section="perfil">Perfil</button>
+      <button class="nav-btn destaque" data-section="registro">+ Partida</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- HOME / FEED -->
+    <section id="home" class="section active">
+      <div class="section-header">
+        <div>
+          <h2>Feed da comunidade</h2>
+          <p>Acompanhe partidas, avaliações e reviews recentes.</p>
+        </div>
+      </div>
+
+      <div id="feed-list" class="cards-list"></div>
+    </section>
+
+    <!-- BIBLIOTECA -->
+    <section id="biblioteca" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Biblioteca de jogos</h2>
+          <p>Explore jogos, filtre por duração e número de jogadores.</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input 
+          type="text" 
+          id="search-game" 
+          placeholder="Buscar jogo pelo nome..."
+        />
+
+        <select id="filter-players">
+          <option value="">Todos os jogadores</option>
+          <option value="2">Até 2 jogadores</option>
+          <option value="4">Até 4 jogadores</option>
+          <option value="6">Até 6 jogadores</option>
+        </select>
+
+        <select id="filter-duration">
+          <option value="">Todas as durações</option>
+          <option value="30">Até 30 minutos</option>
+          <option value="60">Até 60 minutos</option>
+          <option value="120">Até 120 minutos</option>
+        </select>
+      </div>
+
+      <div id="games-list" class="grid"></div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="perfil" class="section">
+      <div class="profile-card">
+        <div class="avatar">JS</div>
+
+        <div class="profile-info">
+          <h2>João Victor Sfredo de Castro</h2>
+          <p>@joao.joga</p>
+          <span>Entusiasta de jogos estratégicos, party games e noites de tabuleiro com amigos.</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <strong id="total-partidas">0</strong>
+          <span>Partidas</span>
+        </div>
+
+        <div class="stat-card">
+          <strong id="total-reviews">0</strong>
+          <span>Reviews</span>
+        </div>
+
+        <div class="stat-card">
+          <strong>4.6</strong>
+          <span>Média de avaliações</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-jogos">Jogos</button>
+        <button class="tab-btn" data-tab="tab-reviews">Reviews</button>
+        <button class="tab-btn" data-tab="tab-estatisticas">Estatísticas</button>
+      </div>
+
+      <div id="tab-jogos" class="tab-content active">
+        <h3>Partidas recentes</h3>
+        <div id="profile-games" class="cards-list"></div>
+      </div>
+
+      <div id="tab-reviews" class="tab-content">
+        <h3>Reviews escritas</h3>
+        <div id="profile-reviews" class="cards-list"></div>
+      </div>
+
+      <div id="tab-estatisticas" class="tab-content">
+        <h3>Estatísticas gerais</h3>
+
+        <div class="statistics-box">
+          <p><strong>Jogo mais jogado:</strong> Catan</p>
+          <p><strong>Categoria favorita:</strong> Estratégia</p>
+          <p><strong>Melhor avaliação:</strong> Azul</p>
+          <p><strong>Tempo total jogado:</strong> 14h 30min</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRO DE PARTIDA -->
+    <section id="registro" class="section">
+      <div class="section-header">
+        <div>
+          <h2>Registrar nova partida</h2>
+          <p>Adicione uma partida jogada recentemente.</p>
+        </div>
+      </div>
+
+      <form id="match-form" class="form-card">
+        <label for="game-select">Jogo</label>
+        <select id="game-select" required></select>
+
+        <label for="players-input">Jogadores</label>
+        <input 
+          type="text" 
+          id="players-input" 
+          placeholder="Ex: Lara, João, Ana" 
+          required
+        />
+
+        <label for="winner-input">Resultado / vencedor</label>
+        <input 
+          type="text" 
+          id="winner-input" 
+          placeholder="Ex: Lara venceu a partida" 
+          required
+        />
+
+        <label for="rating-input">Avaliação</label>
+        <select id="rating-input" required>
+          <option value="">Selecione uma nota</option>
+          <option value="5">5 - Excelente</option>
+          <option value="4">4 - Muito bom</option>
+          <option value="3">3 - Bom</option>
+          <option value="2">2 - Regular</option>
+          <option value="1">1 - Ruim</option>
+        </select>
+
+        <label for="notes-input">Observações</label>
+        <textarea 
+          id="notes-input" 
+          rows="5" 
+          placeholder="Conte como foi a partida..."
+        ></textarea>
+
+        <button type="submit">Salvar partida</button>
+      </form>
+    </section>
+
+    <!-- DETALHES DO JOGO -->
+    <section id="detalhes" class="section">
+      <button class="back-btn" data-section="biblioteca">← Voltar para biblioteca</button>
+
+      <div id="game-details" class="details-card"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Ludix © 2026 - Projeto de Programação Web</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
