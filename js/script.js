@@ -1,116 +1,8 @@
-const games = [
-  {
-    id: 1,
-    name: "Catan",
-    category: "Estratégia",
-    players: 4,
-    duration: 90,
-    rating: 4.7,
-    image: "img/games/catan.jpg",
-    description: "Um clássico jogo de negociação, construção de rotas e disputa por recursos.",
-    reviews: [
-      "Ótimo para jogar com amigos. A negociação deixa cada partida diferente.",
-      "Muito estratégico, mas ainda acessível para iniciantes."
-    ]
-  },
-  {
-    id: 2,
-    name: "Ticket to Ride",
-    category: "Família",
-    players: 5,
-    duration: 60,
-    rating: 4.5,
-    image: "img/games/ticket-to-ride.jpg",
-    description: "Jogo de construção de rotas ferroviárias simples, competitivo e muito divertido.",
-    reviews: [
-      "Fácil de aprender e excelente para apresentar jogos modernos para novos jogadores.",
-      "As partidas são leves, rápidas e sempre disputadas."
-    ]
-  },
-  {
-    id: 3,
-    name: "Azul",
-    category: "Abstrato",
-    players: 4,
-    duration: 45,
-    rating: 4.8,
-    image: "img/games/azul.jpeg",
-    description: "Um jogo visualmente bonito de padrões, peças coloridas e decisões táticas.",
-    reviews: [
-      "Bonito, elegante e com bastante profundidade.",
-      "Parece simples no começo, mas exige muito planejamento."
-    ]
-  },
-  {
-    id: 4,
-    name: "Dixit",
-    category: "Criativo",
-    players: 6,
-    duration: 30,
-    rating: 4.3,
-    image: "img/games/dixit.jpg",
-    description: "Jogo de imaginação, interpretação de imagens e criatividade.",
-    reviews: [
-      "Perfeito para grupos grandes e momentos mais descontraídos.",
-      "As cartas são lindas e estimulam muita conversa."
-    ]
-  },
-  {
-    id: 5,
-    name: "Pandemic",
-    category: "Cooperativo",
-    players: 4,
-    duration: 60,
-    rating: 4.6,
-    image: "img/games/pandemic.jpeg",
-    description: "Jogo cooperativo em que os jogadores precisam salvar o mundo de doenças globais.",
-    reviews: [
-      "A cooperação deixa o jogo tenso e envolvente.",
-      "Muito bom para quem gosta de trabalhar em equipe."
-    ]
-  },
-  {
-    id: 6,
-    name: "Carcassonne",
-    category: "Estratégia leve",
-    players: 5,
-    duration: 45,
-    rating: 4.4,
-    image: "img/games/carcassonne.jpg",
-    description: "Jogo de colocação de peças para construir cidades, estradas e campos.",
-    reviews: [
-      "Simples, rápido e cheio de possibilidades.",
-      "Excelente jogo de entrada para novos jogadores."
-    ]
-  }
-];
+const API_URL = "";
 
-let matches = [
-  {
-    user: "João",
-    game: "Catan",
-    action: "registrou uma partida",
-    result: "João venceu com 10 pontos.",
-    rating: 5,
-    notes: "Partida muito disputada, com bastante negociação por madeira e tijolo."
-  },
-  {
-    user: "Lara",
-    game: "Azul",
-    action: "avaliou um jogo",
-    result: "Avaliação: 5 estrelas.",
-    rating: 5,
-    notes: "Jogo lindo, rápido e muito estratégico."
-  },
-  {
-    user: "Ana",
-    game: "Dixit",
-    action: "escreveu uma review",
-    result: "Review publicada.",
-    rating: 4,
-    notes: "Muito divertido para jogar em grupo. As cartas geram interpretações engraçadas."
-  }
-];
+let games = [];
+let currentUser = null;
+let selectedGameId = null;
 
 const sections = document.querySelectorAll(".section");
 const navButtons = document.querySelectorAll(".nav-btn");
@@ -126,16 +18,62 @@ const filterPlayers = document.getElementById("filter-players");
 const filterDuration = document.getElementById("filter-duration");
 
 const gameDetails = document.getElementById("game-details");
+const profileContainer = document.getElementById("profile-container");
 
-const totalPartidas = document.getElementById("total-partidas");
-const totalReviews = document.getElementById("total-reviews");
-const profileGames = document.getElementById("profile-games");
-const profileReviews = document.getElementById("profile-reviews");
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const authNavBtn = document.getElementById("auth-nav-btn");
+const logoutBtn = document.getElementById("logout-btn");
 
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabContents = document.querySelectorAll(".tab-content");
+function getToken() {
+  return localStorage.getItem("ludixToken");
+}
+
+function setToken(token) {
+  localStorage.setItem("ludixToken", token);
+}
+
+function removeToken() {
+  localStorage.removeItem("ludixToken");
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  const token = getToken();
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || "Erro na requisição.");
+  }
+
+  return data;
+}
 
 function showSection(sectionId) {
+  if (sectionId === "perfil" && !currentUser) {
+    alert("Faça login para acessar seu perfil.");
+    sectionId = "auth";
+  }
+
+  if (sectionId === "registro" && !currentUser) {
+    alert("Faça login para registrar uma partida.");
+    sectionId = "auth";
+  }
+
   sections.forEach(section => {
     section.classList.remove("active");
   });
@@ -150,6 +88,10 @@ function showSection(sectionId) {
     }
   });
 
+  if (sectionId === "perfil" && currentUser) {
+    renderProfile(currentUser.username);
+  }
+
   window.scrollTo({
     top: 0,
     behavior: "smooth"
@@ -157,16 +99,16 @@ function showSection(sectionId) {
 }
 
 navButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    const sectionId = button.dataset.section;
-    showSection(sectionId);
-  });
+  if (button.id !== "logout-btn") {
+    button.addEventListener("click", () => {
+      showSection(button.dataset.section);
+    });
+  }
 });
 
 backButtons.forEach(button => {
   button.addEventListener("click", () => {
-    const sectionId = button.dataset.section;
-    showSection(sectionId);
+    showSection(button.dataset.section);
   });
 });
 
@@ -180,87 +122,173 @@ function createStars(rating) {
   return stars;
 }
 
-function findGameByName(gameName) {
-  return games.find(game => game.name === gameName);
+function updateAuthUi() {
+  if (currentUser) {
+    authNavBtn.textContent = `Olá, ${currentUser.name.split(" ")[0]}`;
+    logoutBtn.classList.remove("hidden");
+  } else {
+    authNavBtn.textContent = "Entrar";
+    logoutBtn.classList.add("hidden");
+  }
 }
 
-function renderFeed() {
-  feedList.innerHTML = "";
+async function loadCurrentUser() {
+  const token = getToken();
 
-  matches.forEach(match => {
-    const gameInfo = findGameByName(match.game);
-
-    const card = document.createElement("article");
-    card.classList.add("card", "feed-card");
-
-    card.innerHTML = `
-      <img 
-        src="${gameInfo ? gameInfo.image : 'img/games/catan.jpg'}" 
-        alt="Capa do jogo ${match.game}" 
-        class="feed-image"
-      >
-
-      <div class="feed-content">
-        <div class="card-header">
-          <div>
-            <h3>${match.user} ${match.action}</h3>
-            <p><strong>Jogo:</strong> ${match.game}</p>
-          </div>
-          <span class="badge">${match.game}</span>
-        </div>
-
-        <p>${match.result}</p>
-        <p>${match.notes}</p>
-        <div class="rating">${createStars(match.rating)}</div>
-      </div>
-    `;
-
-    feedList.appendChild(card);
-  });
-}
-
-function renderGames(gamesToRender = games) {
-  gamesList.innerHTML = "";
-
-  if (gamesToRender.length === 0) {
-    gamesList.innerHTML = `
-      <div class="card">
-        <h3>Nenhum jogo encontrado</h3>
-        <p>Tente alterar os filtros ou buscar por outro nome.</p>
-      </div>
-    `;
+  if (!token) {
+    updateAuthUi();
     return;
   }
 
-  gamesToRender.forEach(game => {
-    const card = document.createElement("article");
-    card.classList.add("game-card");
+  try {
+    currentUser = await apiRequest("/api/me");
+  } catch {
+    currentUser = null;
+    removeToken();
+  }
 
-    card.innerHTML = `
-      <img 
-        src="${game.image}" 
-        alt="Capa do jogo ${game.name}" 
-        class="game-image"
-      >
+  updateAuthUi();
+}
 
-      <h3>${game.name}</h3>
-      <p>${game.description}</p>
+async function renderFeed() {
+  feedList.innerHTML = `
+    <div class="card">
+      <p>Carregando feed...</p>
+    </div>
+  `;
 
-      <div class="game-meta">
-        <span class="badge">${game.category}</span>
-        <span class="badge">${game.players} jogadores</span>
-        <span class="badge">${game.duration} min</span>
+  try {
+    const feed = await apiRequest("/api/feed");
+
+    if (feed.length === 0) {
+      feedList.innerHTML = `
+        <div class="card">
+          <h3>Nenhuma atividade ainda</h3>
+          <p>Seja o primeiro a registrar uma partida no Ludix.</p>
+        </div>
+      `;
+      return;
+    }
+
+    feedList.innerHTML = "";
+
+    feed.forEach(item => {
+      const card = document.createElement("article");
+      card.classList.add("card", "feed-card");
+
+      const action = item.type === "match" ? "registrou uma partida" : "escreveu uma review";
+
+      card.innerHTML = `
+        <img 
+          src="${item.game_image}" 
+          alt="Capa do jogo ${item.game_name}" 
+          class="feed-image"
+        >
+
+        <div class="feed-content">
+          <div class="card-header">
+            <div>
+              <h3>${item.user_name} ${action}</h3>
+              <p><strong>Jogo:</strong> ${item.game_name}</p>
+            </div>
+
+            <span class="badge">@${item.username}</span>
+          </div>
+
+          <p>${item.result}</p>
+          <p>${item.notes || ""}</p>
+
+          <div class="rating">${createStars(item.rating)}</div>
+
+          <button class="small-btn" onclick="showGameDetails(${item.game_id})">
+            Ver jogo
+          </button>
+        </div>
+      `;
+
+      feedList.appendChild(card);
+    });
+  } catch (error) {
+    feedList.innerHTML = `
+      <div class="card">
+        <h3>Erro ao carregar feed</h3>
+        <p>${error.message}</p>
       </div>
-
-      <p class="rating">★ ${game.rating}</p>
     `;
+  }
+}
 
-    card.addEventListener("click", () => {
-      showGameDetails(game.id);
+async function renderGames() {
+  const search = searchGame.value;
+  const players = filterPlayers.value;
+  const duration = filterDuration.value;
+
+  const params = new URLSearchParams();
+
+  if (search) params.append("search", search);
+  if (players) params.append("players", players);
+  if (duration) params.append("duration", duration);
+
+  gamesList.innerHTML = `
+    <div class="card">
+      <p>Carregando jogos...</p>
+    </div>
+  `;
+
+  try {
+    games = await apiRequest(`/api/games?${params.toString()}`);
+
+    gamesList.innerHTML = "";
+
+    if (games.length === 0) {
+      gamesList.innerHTML = `
+        <div class="card">
+          <h3>Nenhum jogo encontrado</h3>
+          <p>Tente alterar os filtros ou buscar por outro nome.</p>
+        </div>
+      `;
+      return;
+    }
+
+    games.forEach(game => {
+      const card = document.createElement("article");
+      card.classList.add("game-card");
+
+      card.innerHTML = `
+        <img 
+          src="${game.image}" 
+          alt="Capa do jogo ${game.name}" 
+          class="game-image"
+        >
+
+        <h3>${game.name}</h3>
+        <p>${game.description}</p>
+
+        <div class="game-meta">
+          <span class="badge">${game.category}</span>
+          <span class="badge">Até ${game.players} jogadores</span>
+          <span class="badge">${game.duration} min</span>
+        </div>
+
+        <p class="rating">★ ${game.rating}</p>
+      `;
+
+      card.addEventListener("click", () => {
+        showGameDetails(game.id);
+      });
+
+      gamesList.appendChild(card);
     });
 
-    gamesList.appendChild(card);
-  });
+    renderGameOptions();
+  } catch (error) {
+    gamesList.innerHTML = `
+      <div class="card">
+        <h3>Erro ao carregar jogos</h3>
+        <p>${error.message}</p>
+      </div>
+    `;
+  }
 }
 
 function renderGameOptions() {
@@ -268,175 +296,373 @@ function renderGameOptions() {
 
   games.forEach(game => {
     const option = document.createElement("option");
-    option.value = game.name;
+    option.value = game.id;
     option.textContent = game.name;
 
     gameSelect.appendChild(option);
   });
 }
 
-function filterGames() {
-  const searchText = searchGame.value.toLowerCase();
-  const playersValue = filterPlayers.value;
-  const durationValue = filterDuration.value;
+searchGame.addEventListener("input", renderGames);
+filterPlayers.addEventListener("change", renderGames);
+filterDuration.addEventListener("change", renderGames);
 
-  const filteredGames = games.filter(game => {
-    const matchesSearch = game.name.toLowerCase().includes(searchText);
-    const matchesPlayers = playersValue === "" || game.players <= Number(playersValue);
-    const matchesDuration = durationValue === "" || game.duration <= Number(durationValue);
+async function showGameDetails(gameId) {
+  selectedGameId = gameId;
 
-    return matchesSearch && matchesPlayers && matchesDuration;
-  });
+  try {
+    const game = await apiRequest(`/api/games/${gameId}`);
 
-  renderGames(filteredGames);
-}
+    const reviewForm = currentUser
+      ? `
+        <form id="review-form" class="review-form">
+          <h3>Escrever review</h3>
 
-searchGame.addEventListener("input", filterGames);
-filterPlayers.addEventListener("change", filterGames);
-filterDuration.addEventListener("change", filterGames);
+          <label for="review-rating">Nota</label>
+          <select id="review-rating" required>
+            <option value="">Selecione</option>
+            <option value="5">5 - Excelente</option>
+            <option value="4">4 - Muito bom</option>
+            <option value="3">3 - Bom</option>
+            <option value="2">2 - Regular</option>
+            <option value="1">1 - Ruim</option>
+          </select>
 
-function showGameDetails(gameId) {
-  const game = games.find(item => item.id === gameId);
+          <label for="review-content">Comentário</label>
+          <textarea id="review-content" rows="4" placeholder="Escreva sua opinião sobre o jogo..." required></textarea>
 
-  if (!game) {
-    return;
-  }
+          <button type="submit">Publicar review</button>
+        </form>
+      `
+      : `
+        <div class="review-box">
+          <p>Faça login para escrever uma review sobre este jogo.</p>
+        </div>
+      `;
 
-  gameDetails.innerHTML = `
-    <img 
-      src="${game.image}" 
-      alt="Capa do jogo ${game.name}" 
-      class="details-image"
-    >
+    const reviewsHtml = game.reviews.length
+      ? game.reviews.map(review => `
+          <div class="review-box">
+            <p><strong>${review.user_name}</strong> <span>@${review.username}</span></p>
+            <p>${review.content}</p>
+            <div class="rating">${createStars(review.rating)}</div>
+          </div>
+        `).join("")
+      : `<p>Nenhuma review publicada ainda.</p>`;
 
-    <h2>${game.name}</h2>
-    <p>${game.description}</p>
+    const matchesHtml = game.matches.length
+      ? game.matches.map(match => `
+          <div class="review-box">
+            <p><strong>${match.user_name}</strong> registrou uma partida</p>
+            <p>${match.result}</p>
+            <p>${match.notes || ""}</p>
+            <div class="rating">${createStars(match.rating)}</div>
+          </div>
+        `).join("")
+      : `<p>Nenhuma partida registrada para este jogo ainda.</p>`;
 
-    <div class="details-meta">
-      <span class="badge">${game.category}</span>
-      <span class="badge">Até ${game.players} jogadores</span>
-      <span class="badge">${game.duration} minutos</span>
-      <span class="badge">Nota média: ${game.rating}</span>
-    </div>
-
-    <h3>Avaliações e reviews</h3>
-
-    ${game.reviews.map(review => `
-      <div class="review-box">
-        <p>${review}</p>
-      </div>
-    `).join("")}
-  `;
-
-  showSection("detalhes");
-}
-
-matchForm.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const game = document.getElementById("game-select").value;
-  const players = document.getElementById("players-input").value;
-  const winner = document.getElementById("winner-input").value;
-  const rating = Number(document.getElementById("rating-input").value);
-  const notes = document.getElementById("notes-input").value;
-
-  const newMatch = {
-    user: "Lara",
-    game: game,
-    action: "registrou uma nova partida",
-    result: winner,
-    rating: rating,
-    notes: `Jogadores: ${players}. ${notes}`
-  };
-
-  matches.unshift(newMatch);
-
-  renderFeed();
-  renderProfile();
-  matchForm.reset();
-
-  alert("Partida registrada com sucesso!");
-  showSection("home");
-});
-
-function renderProfile() {
-  totalPartidas.textContent = matches.length;
-  totalReviews.textContent = games.reduce((total, game) => {
-    return total + game.reviews.length;
-  }, 0);
-
-  profileGames.innerHTML = "";
-
-  matches.slice(0, 3).forEach(match => {
-    const gameInfo = findGameByName(match.game);
-
-    const card = document.createElement("article");
-    card.classList.add("card", "feed-card");
-
-    card.innerHTML = `
-      <img 
-        src="${gameInfo ? gameInfo.image : 'img/games/catan.jpg'}" 
-        alt="Capa do jogo ${match.game}" 
-        class="feed-image"
-      >
-
-      <div class="feed-content">
-        <h3>${match.game}</h3>
-        <p>${match.result}</p>
-        <p>${match.notes}</p>
-        <div class="rating">${createStars(match.rating)}</div>
-      </div>
-    `;
-
-    profileGames.appendChild(card);
-  });
-
-  profileReviews.innerHTML = "";
-
-  games.slice(0, 3).forEach(game => {
-    const card = document.createElement("article");
-    card.classList.add("card", "feed-card");
-
-    card.innerHTML = `
+    gameDetails.innerHTML = `
       <img 
         src="${game.image}" 
         alt="Capa do jogo ${game.name}" 
-        class="feed-image"
+        class="details-image"
       >
 
-      <div class="feed-content">
-        <h3>${game.name}</h3>
-        <p>${game.reviews[0]}</p>
-        <div class="rating">★ ${game.rating}</div>
+      <h2>${game.name}</h2>
+      <p>${game.description}</p>
+
+      <div class="details-meta">
+        <span class="badge">${game.category}</span>
+        <span class="badge">Até ${game.players} jogadores</span>
+        <span class="badge">${game.duration} minutos</span>
+        <span class="badge">Nota média: ${game.rating}</span>
+      </div>
+
+      ${reviewForm}
+
+      <h3>Avaliações e reviews</h3>
+      ${reviewsHtml}
+
+      <h3>Partidas relacionadas</h3>
+      ${matchesHtml}
+    `;
+
+    const createdReviewForm = document.getElementById("review-form");
+
+    if (createdReviewForm) {
+      createdReviewForm.addEventListener("submit", handleReviewSubmit);
+    }
+
+    showSection("detalhes");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function handleReviewSubmit(event) {
+  event.preventDefault();
+
+  const rating = document.getElementById("review-rating").value;
+  const content = document.getElementById("review-content").value;
+
+  try {
+    await apiRequest("/api/reviews", {
+      method: "POST",
+      body: JSON.stringify({
+        gameId: selectedGameId,
+        rating,
+        content
+      })
+    });
+
+    alert("Review publicada com sucesso!");
+    await showGameDetails(selectedGameId);
+    await renderFeed();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+matchForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    alert("Faça login para registrar uma partida.");
+    showSection("auth");
+    return;
+  }
+
+  const gameId = document.getElementById("game-select").value;
+  const players = document.getElementById("players-input").value;
+  const result = document.getElementById("winner-input").value;
+  const rating = document.getElementById("rating-input").value;
+  const notes = document.getElementById("notes-input").value;
+
+  try {
+    await apiRequest("/api/matches", {
+      method: "POST",
+      body: JSON.stringify({
+        gameId,
+        players,
+        result,
+        rating,
+        notes
+      })
+    });
+
+    matchForm.reset();
+
+    alert("Partida registrada com sucesso!");
+
+    await renderFeed();
+    showSection("home");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function renderProfile(username) {
+  profileContainer.innerHTML = `
+    <div class="card">
+      <p>Carregando perfil...</p>
+    </div>
+  `;
+
+  try {
+    const data = await apiRequest(`/api/users/${username}`);
+
+    const matchesHtml = data.matches.length
+      ? data.matches.map(match => `
+          <article class="card feed-card">
+            <img src="${match.game_image}" alt="${match.game_name}" class="feed-image">
+
+            <div class="feed-content">
+              <h3>${match.game_name}</h3>
+              <p>${match.result}</p>
+              <p>${match.notes || ""}</p>
+              <p><strong>Jogadores:</strong> ${match.players}</p>
+              <div class="rating">${createStars(match.rating)}</div>
+            </div>
+          </article>
+        `).join("")
+      : `<div class="card"><p>Este usuário ainda não registrou partidas.</p></div>`;
+
+    const reviewsHtml = data.reviews.length
+      ? data.reviews.map(review => `
+          <article class="card feed-card">
+            <img src="${review.game_image}" alt="${review.game_name}" class="feed-image">
+
+            <div class="feed-content">
+              <h3>${review.game_name}</h3>
+              <p>${review.content}</p>
+              <div class="rating">${createStars(review.rating)}</div>
+            </div>
+          </article>
+        `).join("")
+      : `<div class="card"><p>Este usuário ainda não escreveu reviews.</p></div>`;
+
+    profileContainer.innerHTML = `
+      <div class="profile-card">
+        <div class="avatar">${data.user.avatar_initials}</div>
+
+        <div class="profile-info">
+          <h2>${data.user.name}</h2>
+          <p>@${data.user.username}</p>
+          <span>${data.user.bio}</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <strong>${data.stats.totalMatches}</strong>
+          <span>Partidas</span>
+        </div>
+
+        <div class="stat-card">
+          <strong>${data.stats.totalReviews}</strong>
+          <span>Reviews</span>
+        </div>
+
+        <div class="stat-card">
+          <strong>${data.stats.favoriteCategory}</strong>
+          <span>Categoria favorita</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-jogos">Jogos</button>
+        <button class="tab-btn" data-tab="tab-reviews">Reviews</button>
+        <button class="tab-btn" data-tab="tab-estatisticas">Estatísticas</button>
+      </div>
+
+      <div id="tab-jogos" class="tab-content active">
+        <h3>Partidas recentes</h3>
+        <div class="cards-list">${matchesHtml}</div>
+      </div>
+
+      <div id="tab-reviews" class="tab-content">
+        <h3>Reviews escritas</h3>
+        <div class="cards-list">${reviewsHtml}</div>
+      </div>
+
+      <div id="tab-estatisticas" class="tab-content">
+        <h3>Estatísticas gerais</h3>
+
+        <div class="statistics-box">
+          <p><strong>Jogo mais recente:</strong> ${data.stats.mostPlayedGame}</p>
+          <p><strong>Categoria favorita:</strong> ${data.stats.favoriteCategory}</p>
+          <p><strong>Total de partidas:</strong> ${data.stats.totalMatches}</p>
+          <p><strong>Total de reviews:</strong> ${data.stats.totalReviews}</p>
+        </div>
       </div>
     `;
 
-    profileReviews.appendChild(card);
+    activateTabs();
+  } catch (error) {
+    profileContainer.innerHTML = `
+      <div class="card">
+        <h3>Erro ao carregar perfil</h3>
+        <p>${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+function activateTabs() {
+  const tabButtons = document.querySelectorAll(".tab-btn");
+  const tabContents = document.querySelectorAll(".tab-content");
+
+  tabButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      const selectedTab = button.dataset.tab;
+
+      tabButtons.forEach(tab => {
+        tab.classList.remove("active");
+      });
+
+      tabContents.forEach(content => {
+        content.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      document.getElementById(selectedTab).classList.add("active");
+    });
   });
 }
 
-tabButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    const selectedTab = button.dataset.tab;
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-    tabButtons.forEach(tab => {
-      tab.classList.remove("active");
+  const login = document.getElementById("login-input").value;
+  const password = document.getElementById("login-password").value;
+
+  try {
+    const data = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        login,
+        password
+      })
     });
 
-    tabContents.forEach(content => {
-      content.classList.remove("active");
-    });
+    currentUser = data.user;
+    setToken(data.token);
+    updateAuthUi();
 
-    button.classList.add("active");
-    document.getElementById(selectedTab).classList.add("active");
-  });
+    loginForm.reset();
+
+    alert("Login realizado com sucesso!");
+    showSection("home");
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
-function initializeApp() {
-  renderFeed();
-  renderGames();
-  renderGameOptions();
-  renderProfile();
+registerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const name = document.getElementById("register-name").value;
+  const username = document.getElementById("register-username").value;
+  const email = document.getElementById("register-email").value;
+  const password = document.getElementById("register-password").value;
+
+  try {
+    const data = await apiRequest("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        username,
+        email,
+        password
+      })
+    });
+
+    currentUser = data.user;
+    setToken(data.token);
+    updateAuthUi();
+
+    registerForm.reset();
+
+    alert("Cadastro realizado com sucesso!");
+    showSection("home");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+logoutBtn.addEventListener("click", () => {
+  currentUser = null;
+  removeToken();
+  updateAuthUi();
+
+  alert("Você saiu da conta.");
+  showSection("home");
+});
+
+async function initializeApp() {
+  await loadCurrentUser();
+  await renderGames();
+  await renderFeed();
 }
 
 initializeApp();

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Ludix - Rede Social de Jogos de Tabuleiro</title>
 
   <link rel="stylesheet" href="css/style.css" />
@@ -12,6 +13,7 @@
   <header class="header">
     <div class="logo-area">
       <div class="logo">L</div>
+
       <div>
         <h1>Ludix</h1>
         <p>Jogos de tabuleiro em comunidade</p>
@@ -23,12 +25,13 @@
       <button class="nav-btn" data-section="biblioteca">Biblioteca</button>
       <button class="nav-btn" data-section="perfil">Perfil</button>
       <button class="nav-btn destaque" data-section="registro">+ Partida</button>
+      <button class="nav-btn" data-section="auth" id="auth-nav-btn">Entrar</button>
+      <button class="nav-btn danger hidden" id="logout-btn">Sair</button>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- HOME / FEED -->
     <section id="home" class="section active">
       <div class="section-header">
         <div>
@@ -40,7 +43,6 @@
       <div id="feed-list" class="cards-list"></div>
     </section>
 
-    <!-- BIBLIOTECA -->
     <section id="biblioteca" class="section">
       <div class="section-header">
         <div>
@@ -50,11 +52,7 @@
       </div>
 
       <div class="filters">
-        <input 
-          type="text" 
-          id="search-game" 
-          placeholder="Buscar jogo pelo nome..."
-        />
+        <input type="text" id="search-game" placeholder="Buscar jogo pelo nome..." />
 
         <select id="filter-players">
           <option value="">Todos os jogadores</option>
@@ -74,64 +72,10 @@
       <div id="games-list" class="grid"></div>
     </section>
 
-    <!-- PERFIL -->
     <section id="perfil" class="section">
-      <div class="profile-card">
-        <div class="avatar">JS</div>
-
-        <div class="profile-info">
-          <h2>João Victor Sfredo de Castro</h2>
-          <p>@joao.joga</p>
-          <span>Entusiasta de jogos estratégicos, party games e noites de tabuleiro com amigos.</span>
-        </div>
-      </div>
-
-      <div class="stats">
-        <div class="stat-card">
-          <strong id="total-partidas">0</strong>
-          <span>Partidas</span>
-        </div>
-
-        <div class="stat-card">
-          <strong id="total-reviews">0</strong>
-          <span>Reviews</span>
-        </div>
-
-        <div class="stat-card">
-          <strong>4.6</strong>
-          <span>Média de avaliações</span>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="tab-jogos">Jogos</button>
-        <button class="tab-btn" data-tab="tab-reviews">Reviews</button>
-        <button class="tab-btn" data-tab="tab-estatisticas">Estatísticas</button>
-      </div>
-
-      <div id="tab-jogos" class="tab-content active">
-        <h3>Partidas recentes</h3>
-        <div id="profile-games" class="cards-list"></div>
-      </div>
-
-      <div id="tab-reviews" class="tab-content">
-        <h3>Reviews escritas</h3>
-        <div id="profile-reviews" class="cards-list"></div>
-      </div>
-
-      <div id="tab-estatisticas" class="tab-content">
-        <h3>Estatísticas gerais</h3>
-
-        <div class="statistics-box">
-          <p><strong>Jogo mais jogado:</strong> Catan</p>
-          <p><strong>Categoria favorita:</strong> Estratégia</p>
-          <p><strong>Melhor avaliação:</strong> Azul</p>
-          <p><strong>Tempo total jogado:</strong> 14h 30min</p>
-        </div>
-      </div>
+      <div id="profile-container"></div>
     </section>
 
-    <!-- REGISTRO DE PARTIDA -->
     <section id="registro" class="section">
       <div class="section-header">
         <div>
@@ -145,20 +89,10 @@
         <select id="game-select" required></select>
 
         <label for="players-input">Jogadores</label>
-        <input 
-          type="text" 
-          id="players-input" 
-          placeholder="Ex: Lara, João, Ana" 
-          required
-        />
+        <input type="text" id="players-input" placeholder="Ex: Lara, João, Ana" required />
 
         <label for="winner-input">Resultado / vencedor</label>
-        <input 
-          type="text" 
-          id="winner-input" 
-          placeholder="Ex: Lara venceu a partida" 
-          required
-        />
+        <input type="text" id="winner-input" placeholder="Ex: Lara venceu a partida" required />
 
         <label for="rating-input">Avaliação</label>
         <select id="rating-input" required>
@@ -171,21 +105,58 @@
         </select>
 
         <label for="notes-input">Observações</label>
-        <textarea 
-          id="notes-input" 
-          rows="5" 
-          placeholder="Conte como foi a partida..."
-        ></textarea>
+        <textarea id="notes-input" rows="5" placeholder="Conte como foi a partida..."></textarea>
 
         <button type="submit">Salvar partida</button>
       </form>
     </section>
 
-    <!-- DETALHES DO JOGO -->
     <section id="detalhes" class="section">
       <button class="back-btn" data-section="biblioteca">← Voltar para biblioteca</button>
-
       <div id="game-details" class="details-card"></div>
+    </section>
+
+    <section id="auth" class="section">
+      <div class="section-header">
+        <h2>Acesse sua conta</h2>
+        <p>Entre ou crie seu cadastro para registrar partidas e escrever reviews.</p>
+      </div>
+
+      <div class="auth-grid">
+        <form id="login-form" class="form-card">
+          <h3>Entrar</h3>
+
+          <label for="login-input">Usuário ou e-mail</label>
+          <input type="text" id="login-input" placeholder="Ex: joao.joga" required />
+
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" placeholder="Sua senha" required />
+
+          <button type="submit">Entrar</button>
+
+          <p class="helper-text">
+            Usuário teste: <strong>joao.joga</strong> | Senha: <strong>123456</strong>
+          </p>
+        </form>
+
+        <form id="register-form" class="form-card">
+          <h3>Criar conta</h3>
+
+          <label for="register-name">Nome</label>
+          <input type="text" id="register-name" placeholder="Seu nome completo" required />
+
+          <label for="register-username">Usuário</label>
+          <input type="text" id="register-username" placeholder="Ex: lara.joga" required />
+
+          <label for="register-email">E-mail</label>
+          <input type="email" id="register-email" placeholder="seu@email.com" required />
+
+          <label for="register-password">Senha</label>
+          <input type="password" id="register-password" placeholder="Mínimo 6 caracteres" required />
+
+          <button type="submit">Cadastrar</button>
+        </form>
+      </div>
     </section>
 
   </main>

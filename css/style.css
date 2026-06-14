@@ -538,3 +538,87 @@ textarea:focus {
     height: 260px;
   }
 }
+
+.hidden {
+  display: none !important;
+}
+
+.danger {
+  background: #dc2626 !important;
+  color: white !important;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.form-card h3 {
+  color: var(--primary-dark);
+  margin-bottom: 12px;
+}
+
+.helper-text {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.small-btn {
+  border: none;
+  background: var(--primary);
+  color: white;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.small-btn:hover {
+  background: var(--primary-dark);
+}
+
+.review-form {
+  background: #f9fafb;
+  padding: 20px;
+  border-radius: 18px;
+  margin: 22px 0;
+  border: 1px solid var(--border);
+}
+
+.review-form h3 {
+  color: var(--primary-dark);
+  margin-bottom: 12px;
+}
+
+.review-form label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 6px;
+  color: var(--primary-dark);
+}
+
+.review-form button {
+  margin-top: 14px;
+  border: none;
+  background: var(--secondary);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.review-box span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 800px) {
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+}
