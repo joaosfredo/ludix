@@ -1,0 +1,27 @@
+{
+  "name": "ludix",
+  "version": "1.0.0",
+  "description": "Rede social para jogadores de jogos de tabuleiro.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ludix",
+    "boardgames",
+    "web",
+    "express",
+    "sqlite"
+  ],
+  "author": "João Victor Sfredo de Castro e Lara Santos Rossetti",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7"
+  }
+}
